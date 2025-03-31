@@ -39,3 +39,15 @@ white 和 block 优先于代理规则，分别直连和屏蔽。
 local 主要用于 DNS 或本地流量，优先级因场景而异。
 black 和 gfw 用于强制代理，优先级高于 chn（直连）和 shunt（分流）。
 当前配置特点: 由于 white、black、block、shunt 为空，实际优先级主要体现在 lan、vps、gfw 和 chn 上。
+
+
+另外，关于chnroute和chnroute6，最后是合并到passwall_chn 和 passwall_chn6 集合.
+规则更新 (rule_update.lua):
+从 chnroute_url 下载 IPv4 地址列表，过滤出 CIDR 格式，生成 /usr/share/passwall/rules/chnroute。
+若启用 nftables，生成 /usr/share/passwall/rules/chnroute.nft。
+同理处理 chnroute6，生成 chnroute6 和 chnroute6.nft。
+规则加载 (nftables.sh):
+优先加载 chnroute.nft 或 chnroute6.nft 到 passwall_chn 和 passwall_chn6 集合。
+若 .nft 文件不可用，回退到读取 chnroute 和 chnroute6 文件动态生成集合。
+流量分流:
+passwall_chn 和 passwall_chn6 中的 IP 地址被识别为中国大陆地址，流量直连，不走代理。
